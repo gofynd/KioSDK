@@ -4,20 +4,20 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.hardware.usb.UsbDevice
 import androidx.lifecycle.LifecycleOwner
-import com.fynd.swiftSdk.core.led.SwiftLEDAdapter
-import com.fynd.swiftSdk.core.utils.Logger
-import com.fynd.swiftSdk.core.printer.SwiftPrinterAdapter
-import com.fynd.swiftSdk.core.usb.SwiftUsbAdapter
-import com.fynd.swiftSdk.core.usb.SwiftUsbDeviceManager
-import com.fynd.swiftSdk.core.utils.compositeKey
-import com.fynd.swiftSdk.core.utils.getPrintingDetails
-import com.fynd.swiftSdk.hardware.printer.fynd.FyndPrinterAdapter
-import com.fynd.swiftSdk.hardware.scanner.fynd.FyndScannerAdapter
 import com.fynd.swiftSdk.core.led.DeviceLight
 import com.fynd.swiftSdk.core.led.LEDEvent
+import com.fynd.swiftSdk.core.led.SwiftLEDAdapter
 import com.fynd.swiftSdk.core.printer.PrinterEvent
+import com.fynd.swiftSdk.core.printer.SwiftPrinterAdapter
 import com.fynd.swiftSdk.core.scanner.ScannerEvent
-import com.fynd.swiftSdk.hardware.led.fynd.FyndLedAdapter
+import com.fynd.swiftSdk.core.usb.SwiftUsbAdapter
+import com.fynd.swiftSdk.core.usb.SwiftUsbDeviceManager
+import com.fynd.swiftSdk.core.utils.Logger
+import com.fynd.swiftSdk.core.utils.compositeKey
+import com.fynd.swiftSdk.core.utils.getPrintingDetails
+import com.fynd.swiftSdk.hardware.led.fynd.FyndLedSerialAdapter
+import com.fynd.swiftSdk.hardware.printer.fynd.FyndPrinterAdapter
+import com.fynd.swiftSdk.hardware.scanner.rt.RTScannerSerialAdapter
 
 class SwiftHardwareManager(
     private val context: Context,
@@ -26,45 +26,54 @@ class SwiftHardwareManager(
     private val onScannerEvent: (ScannerEvent) -> Unit,
     private val onLedEvent: (LEDEvent) -> Unit,
 ) {
+
     private val adapters: MutableList<SwiftUsbAdapter> = mutableListOf(
         FyndPrinterAdapter(
             context = context,
             onEvent = onPrinterEvent
-        ),
+        )/*,
         FyndScannerAdapter(
             context = context,
             onEvent = onScannerEvent
-        ),
-        FyndLedAdapter(
-            context = context,
-            onEvent = onLedEvent
-        )
+        ),*/
     )
 
-    private val swiftDeviceManager = SwiftUsbDeviceManager(
+    private val swiftUsbDeviceManager = SwiftUsbDeviceManager(
         context = context,
         onDeviceReadyToUse = { device -> onDeviceReadyToUse(device) },
         onDeviceDetached = { device ->
             device?.let {
-                connectedDeviceStore.remove(device.compositeKey())
+                connectedUsbDeviceStore.remove(device.compositeKey())
             }
         },
         onDevicePermissionDenied = {}
     )
 
-    private val connectedDeviceStore = mutableMapOf<String, SwiftUsbAdapter>()
+    private val connectedUsbDeviceStore = mutableMapOf<String, SwiftUsbAdapter>()
+
+    private val rtScannerSerialAdapter = RTScannerSerialAdapter(
+        context = context,
+        onEvent = onScannerEvent,
+    )
+
+    private val fyndLedSerialAdapter = FyndLedSerialAdapter(
+        context = context,
+        onEvent = onLedEvent,
+    )
 
     fun init() {
-        swiftDeviceManager.init()
+        swiftUsbDeviceManager.init()
+        rtScannerSerialAdapter.connect()
+        fyndLedSerialAdapter.connect()
     }
 
     fun deInit() {
-        for (adapter in connectedDeviceStore.values) {
+        for (adapter in connectedUsbDeviceStore.values) {
             adapter.disconnect()
         }
 
-        connectedDeviceStore.clear()
-        swiftDeviceManager.deInit()
+        connectedUsbDeviceStore.clear()
+        swiftUsbDeviceManager.deInit()
     }
 
     fun addAdapter(adapter: SwiftUsbAdapter) {
@@ -72,9 +81,10 @@ class SwiftHardwareManager(
     }
 
     fun print(bitmap: Bitmap) {
-        val connectedPrinterAdapter = connectedDeviceStore.values.find { it is SwiftPrinterAdapter }
+        val connectedPrinterAdapter = connectedUsbDeviceStore.values.find { it is SwiftPrinterAdapter }
         if (connectedPrinterAdapter == null) {
             Logger.e("Cannot print as adapter is not connected.")
+            onPrinterEvent(PrinterEvent.Error("Printer is not connected!"))
             return
         }
 
@@ -83,16 +93,27 @@ class SwiftHardwareManager(
                 print(bitmap)
             } catch (e: Exception) {
                 Logger.e("Error while printing", e)
-                onPrinterEvent(PrinterEvent.Error(
-                    reason = "Unexpected error during print operation",
-                    exception = e
-                ))
+                onPrinterEvent(
+                    PrinterEvent.Error(
+                        reason = "Unexpected error during print operation",
+                        exception = e
+                    )
+                )
             }
         }
     }
 
     fun toggleLight(light: DeviceLight) {
-        val connectedLEDAdapter = connectedDeviceStore.values.find { it is SwiftLEDAdapter }
+        if (fyndLedSerialAdapter.isConnected) {
+            when (light) {
+                DeviceLight.Green -> fyndLedSerialAdapter.turnOnGreenLight()
+                DeviceLight.Red -> fyndLedSerialAdapter.turnOnRedLight()
+                DeviceLight.Off -> fyndLedSerialAdapter.turnOffLight()
+            }
+            return
+        }
+
+        val connectedLEDAdapter = connectedUsbDeviceStore.values.find { it is SwiftLEDAdapter }
         if (connectedLEDAdapter == null) {
             Logger.e("Cannot toggle LED as adapter is not connected.")
             return
@@ -123,7 +144,7 @@ class SwiftHardwareManager(
             ${device.getPrintingDetails()}
         """.trimIndent())
         adapter.connect(device)
-        connectedDeviceStore.put(device.compositeKey(), adapter)
+        connectedUsbDeviceStore.put(device.compositeKey(), adapter)
     }
 
     private fun getUsbAdapterUsingDevice(device: UsbDevice): SwiftUsbAdapter? {
