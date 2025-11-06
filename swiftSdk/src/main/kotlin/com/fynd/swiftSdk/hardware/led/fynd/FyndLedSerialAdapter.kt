@@ -85,6 +85,15 @@ class FyndLedSerialAdapter(
         return str
     }
 
+    fun setLightColor(red: Int, green: Int, blue: Int) {
+        val r = red.coerceIn(0, 255)
+        val g = green.coerceIn(0, 255)
+        val b = blue.coerceIn(0, 255)
+
+        val command = "{C004${r.toString().padStart(3, '0')}${g.toString().padStart(3, '0')}${b.toString().padStart(3, '0')}000184}"
+        writeSerialPort(command)
+    }
+
     fun turnOnGreenLight() {
         writeSerialPort("{C004000255000000184}")
     }
