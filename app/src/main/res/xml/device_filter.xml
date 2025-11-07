@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <usb-device
+        product-id="5889"
+        vendor-id="1504" /> <!--0x0d28 / 0x0204: ARM mbed-->
+<!--    <usb-device-->
+<!--        product-id="6400"-->
+<!--        vendor-id="1504" />-->
+    <usb-device
+        product-id="768"
+        vendor-id="3386" />
+    <usb-device
+        product-id="1003"
+        vendor-id="3034" />
+
+
+    <!--ASIX Elec. Corp AX7840 vendor-id="0x9710", product-id="0x7820"-->
+    <!--    <usb-device vendor-id="38672" product-id="30752"/>-->
+
+    <!-- 0x0D3A / Posiflex -->
+    <!--    <usb-device vendor-id="3386" />-->
+
+    <!-- OPTICON -->
+    <!--MDI-4100 (For CD3201 or CD3601) vendor-id="0x065A" USB-KB product-id="0xA001", VirtualCom product-id="0xA002"-->
+    <!--    <usb-device vendor-id="1626" product-id="40961"/>-->
+    <usb-device
+        product-id="40962"
+        vendor-id="1626" />
+
+    <!-- Newland -->
+    <!--N1 (For CD3202  or CD3602) vendor-id="0x1EAB" USB-KB product-id="0x1D22", VirtualCom product-id="0x1D06"-->
+    <!--    <usb-device vendor-id="7851" product-id="7458"/>-->
+    <usb-device
+        product-id="7430"
+        vendor-id="7851" />
+
+    <!-- ZEBRA -->
+    <!--SE2707 (For CD3203U)  vendor-id="0x05E0" USB-KB product-id="0x1200", VirtualCom product-id="0x1701"-->
+    <!--    <usb-device vendor-id="1504" product-id="4608"/>-->
+    <usb-device
+        product-id="5889"
+        vendor-id="1504" />
+
+    <!-- Winson EOL at the 2021/1/6-->
+    <!--WDI-2000 (For CD3100) vendor-id="0x2010" USB-KB product-id="0x7638"-->
+    <!--    <usb-device vendor-id="8208" product-id="30264"/>-->
+    <!--WDI-2000 (For CD3100) vendor-id="0x6666" USB-KB VirtualCom product-id="0x7777"-->
+    <usb-device
+        product-id="30583"
+        vendor-id="26214" />
+</resources>
