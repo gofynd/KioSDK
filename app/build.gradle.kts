@@ -8,7 +8,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.fynd.swiftSdk.sample"
+        applicationId = "com.fynd.kiosdk.sample"
         minSdk = 24
         targetSdk = 34
         versionCode = 2
@@ -89,7 +89,7 @@ dependencies {
     implementation(libs.timber)
     implementation(libs.emdk)
 
-    implementation(project(":swiftSdk"))
+    implementation(project(":kiosdk"))
     implementation(libs.gson)
     implementation(libs.accompanist.permissions)
 }
