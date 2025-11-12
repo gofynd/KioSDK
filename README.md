@@ -1,10 +1,10 @@
-# Fynd Swift SDK
+# Fynd Kio SDK
 
-An Android SDK for integrating and managing hardware peripherals (printers, scanners, and LED devices) for Fynd Swift kiosk systems. This SDK provides a unified interface for communication with USB and serial-connected hardware devices commonly used in retail and self-checkout applications.
+An Android SDK for integrating and managing hardware peripherals (printers, scanners, and LED devices) for Fynd Kio kiosk systems. This SDK provides a unified interface for communication with USB and serial-connected hardware devices commonly used in retail and self-checkout applications.
 
 ## Overview
 
-The Fynd Swift SDK simplifies hardware integration by providing:
+The Fynd Kio SDK simplifies hardware integration by providing:
 - **Printer Management**: Support for thermal receipt printers via USB
 - **Scanner Integration**: Barcode/QR code scanning via serial port
 - **LED Control**: RGB LED indicator control via serial communication
@@ -13,7 +13,7 @@ The Fynd Swift SDK simplifies hardware integration by providing:
 
 ## Features
 
-- ✅ Unified hardware management through `SwiftHardwareManager`
+- ✅ Unified hardware management through `KioHardwareManager`
 - ✅ USB device automatic detection and permission handling
 - ✅ Support for Fynd thermal printers (CSN Printer SDK)
 - ✅ RT Scanner integration for barcode scanning
@@ -39,14 +39,14 @@ Clone the repository and include the SDK module in your project:
 
 ```kotlin
 // settings.gradle.kts
-include(":swiftSdk")
+include(":kiosdk")
 ```
 
 Add the dependency in your app's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation(project(":swiftSdk"))
+    implementation(project(":kiosdk"))
 }
 ```
 
@@ -55,10 +55,10 @@ dependencies {
 Build the SDK as an AAR file and include it in your project:
 
 ```bash
-./gradlew :swiftSdk:assembleRelease
+./gradlew :kiosdk:assembleRelease
 ```
 
-The AAR will be generated in `swiftSdk/build/outputs/aar/`. Add it to your `libs` folder and include:
+The AAR will be generated in `kiosdk/build/outputs/aar/`. Add it to your `libs` folder and include:
 
 ```kotlin
 dependencies {
@@ -97,20 +97,20 @@ Add the following permissions to your `AndroidManifest.xml`:
 ### Basic Setup
 
 ```kotlin
-import com.fynd.swiftSdk.hardware.SwiftHardwareManager
-import com.fynd.swiftSdk.core.printer.PrinterEvent
-import com.fynd.swiftSdk.core.scanner.ScannerEvent
-import com.fynd.swiftSdk.core.led.LEDEvent
-import com.fynd.swiftSdk.core.led.DeviceLight
+import com.fynd.kiosdk.hardware.KioHardwareManager
+import com.fynd.kiosdk.core.printer.PrinterEvent
+import com.fynd.kiosdk.core.scanner.ScannerEvent
+import com.fynd.kiosdk.core.led.LEDEvent
+import com.fynd.kiosdk.core.led.DeviceLight
 
 class MainActivity : ComponentActivity() {
-    private lateinit var swiftHardwareManager: SwiftHardwareManager
+    private lateinit var kioHardwareManager: KioHardwareManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Initialize the hardware manager
-        swiftHardwareManager = SwiftHardwareManager(
+        kioHardwareManager = KioHardwareManager(
             context = this,
             lifecycleOwner = this,
             onPrinterEvent = { event -> handlePrinterEvent(event) },
@@ -119,7 +119,7 @@ class MainActivity : ComponentActivity() {
         )
 
         // Initialize hardware connections
-        swiftHardwareManager.init()
+        kioHardwareManager.init()
     }
 
     private fun handlePrinterEvent(event: PrinterEvent) {
@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        swiftHardwareManager.deInit()
+        kioHardwareManager.deInit()
     }
 }
 ```
@@ -187,20 +187,20 @@ import android.graphics.Bitmap
 val receiptBitmap: Bitmap = createReceiptBitmap()
 
 // Print the receipt
-swiftHardwareManager.print(receiptBitmap)
+kioHardwareManager.print(receiptBitmap)
 ```
 
 ### Controlling LED Indicators
 
 ```kotlin
 // Turn on green light (success indicator)
-swiftHardwareManager.toggleLight(DeviceLight.Green)
+kioHardwareManager.toggleLight(DeviceLight.Green)
 
 // Turn on red light (error indicator)
-swiftHardwareManager.toggleLight(DeviceLight.Red)
+kioHardwareManager.toggleLight(DeviceLight.Red)
 
 // Turn off the light
-swiftHardwareManager.toggleLight(DeviceLight.Off)
+kioHardwareManager.toggleLight(DeviceLight.Off)
 ```
 
 ### Handling Scanner Data
@@ -211,7 +211,7 @@ Scanner data is automatically received through the `onScannerEvent` callback whe
 
 ### Core Components
 
-#### SwiftHardwareManager
+#### KioHardwareManager
 The main entry point for hardware management. Handles:
 - Device initialization and lifecycle
 - USB device detection and permissions
@@ -220,10 +220,10 @@ The main entry point for hardware management. Handles:
 
 #### Adapters
 Hardware-specific implementations:
-- **SwiftPrinterAdapter**: Abstract base for printer implementations
-- **SwiftScannerAdapter**: Abstract base for scanner implementations
-- **SwiftLEDAdapter**: Abstract base for LED implementations
-- **SwiftUsbAdapter**: Interface for USB device adapters
+- **KioPrinterAdapter**: Abstract base for printer implementations
+- **KioScannerAdapter**: Abstract base for scanner implementations
+- **KioLEDAdapter**: Abstract base for LED implementations
+- **KioUsbAdapter**: Interface for USB device adapters
 
 #### Hardware Implementations
 - **FyndPrinterAdapter**: CSN thermal printer implementation
@@ -239,7 +239,7 @@ Type-safe sealed interfaces for device events:
 ### USB Management
 
 The SDK includes sophisticated USB device management:
-- **SwiftUsbDeviceManager**: Handles USB device lifecycle
+- **KioUsbDeviceManager**: Handles USB device lifecycle
 - **UsbDevicePermissionService**: Manages permission requests
 - **UsbDeviceConnectionService**: Handles device connections
 - **UsbPermissionQueue**: Queues and processes permission requests
@@ -276,7 +276,7 @@ To add support for a new hardware device:
 class CustomPrinterAdapter(
     private val context: Context,
     override val onEvent: (PrinterEvent) -> Unit
-) : SwiftPrinterAdapter(onEvent) {
+) : KioPrinterAdapter(onEvent) {
     
     override fun canUseDevice(device: UsbDevice): Boolean {
         // Return true if this adapter can handle the device
@@ -302,7 +302,7 @@ class CustomPrinterAdapter(
 
 ```kotlin
 val customAdapter = CustomPrinterAdapter(context, onPrinterEvent)
-swiftHardwareManager.addAdapter(customAdapter)
+kioHardwareManager.addAdapter(customAdapter)
 ```
 
 ## Dependencies
@@ -423,15 +423,15 @@ This is a private SDK maintained by Fynd. For internal contributors:
 ## Project Structure
 
 ```
-fynd-swift-sdk/
+fynd-kio-sdk/
 ├── app/                          # Sample application
 │   └── src/main/
 │       ├── java/com/fynd/fng/
 │       │   └── MainActivity.kt   # Sample implementation
 │       └── res/                  # App resources
-├── swiftSdk/                     # Main SDK module
+├── kiosdk/                       # Main SDK module
 │   ├── libs/                     # Third-party AAR/JAR files
-│   └── src/main/kotlin/com/fynd/swiftSdk/
+│   └── src/main/kotlin/com/fynd/kiosdk/
 │       ├── core/                 # Core SDK components
 │       │   ├── led/             # LED abstractions
 │       │   ├── printer/         # Printer abstractions
@@ -445,23 +445,11 @@ fynd-swift-sdk/
 │           │   └── fynd/        # Fynd printer adapter
 │           ├── scanner/
 │           │   └── rt/          # RT scanner adapter
-│           └── SwiftHardwareManager.kt
+│           └── KioHardwareManager.kt
 ├── gradle/                       # Gradle configuration
 ├── build.gradle.kts             # Root build script
 ├── settings.gradle.kts          # Project settings
 └── README.md                    # This file
 ```
-
-## API Documentation
-
-For detailed API documentation, run:
-
-```bash
-./gradlew dokkaHtml
-```
-
-Documentation will be generated in `swiftSdk/build/dokka/html/`.
-
----
 
 **Built with ❤️ by the Fynd Team**

@@ -14,20 +14,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.core.view.WindowCompat
 import com.fynd.fng.ui.theme.FnGTheme
-import com.fynd.swiftSdk.core.led.LEDEvent
-import com.fynd.swiftSdk.core.printer.PrinterEvent
-import com.fynd.swiftSdk.core.scanner.ScannerEvent
-import com.fynd.swiftSdk.hardware.SwiftHardwareManager
+import com.fynd.kiosdk.core.led.LEDEvent
+import com.fynd.kiosdk.core.printer.PrinterEvent
+import com.fynd.kiosdk.core.scanner.ScannerEvent
+import com.fynd.kiosdk.hardware.KioHardwareManager
 
 @SuppressLint("JavascriptInterface")
 open class MainActivity : ComponentActivity() {
 
-    private lateinit var swiftHardwareManager: SwiftHardwareManager
+    private lateinit var kioHardwareManager: KioHardwareManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        swiftHardwareManager = SwiftHardwareManager(
+        kioHardwareManager = KioHardwareManager(
             context = this,
             lifecycleOwner = this,
             onPrinterEvent = { event ->
@@ -57,7 +57,7 @@ open class MainActivity : ComponentActivity() {
             }
         )
 
-        swiftHardwareManager.init()
+        kioHardwareManager.init()
 
         WindowCompat.setDecorFitsSystemWindows(window, true)
 
@@ -76,7 +76,7 @@ open class MainActivity : ComponentActivity() {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "Swift Sdk Sample App",
+                        text = "Kio SDK Sample App",
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color.Black,
                     )
@@ -84,11 +84,11 @@ open class MainActivity : ComponentActivity() {
             }
         }
 
-        // swiftHardwareManager.print()
+        // kioHardwareManager.print()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        swiftHardwareManager.deInit()
+        kioHardwareManager.deInit()
     }
 }
