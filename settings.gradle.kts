@@ -25,6 +25,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FyndSwiftSdk"
+rootProject.name = "FyndKioSDK"
 include(":app")
-include(":swiftSdk")
+include(":kiosdk")
