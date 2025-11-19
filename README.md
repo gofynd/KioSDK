@@ -260,7 +260,7 @@ The SDK includes sophisticated USB device management:
 
 ### LED Devices
 - **Fynd LED Controller (Serial)**
-  - Port: `/dev/ttyS4`
+  - Port: `/dev/ttyS3`
   - Baud Rate: 115200
   - Features: RGB color control
 
@@ -376,7 +376,7 @@ To run the sample:
 - Ensure barcode service is running
 
 ### LED Not Responding
-- Verify serial port path (`/dev/ttyS4`) is correct
+- Verify serial port path (`/dev/ttyS3`) is correct
 - Check baud rate (115200) is supported
 - Ensure proper serial permissions
 

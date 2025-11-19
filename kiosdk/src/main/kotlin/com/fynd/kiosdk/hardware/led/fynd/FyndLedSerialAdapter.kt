@@ -13,7 +13,7 @@ class FyndLedSerialAdapter(
     private val onEvent: (LEDEvent) -> Unit
 ) {
     companion object {
-        private const val SERIAL_PORT_NUMBER = "/dev/ttyS4"
+        private const val SERIAL_PORT_NUMBER = "/dev/ttyS3"
         private const val BAUD_RATE = 115200
     }
 
@@ -44,6 +44,7 @@ class FyndLedSerialAdapter(
             inputStream = serialPort?.inputStream
 
             isConnected = true
+            onEvent(LEDEvent.DeviceConnected)
             turnOffLight()
         } catch (e: Exception) {
             e.printStackTrace()
@@ -85,25 +86,25 @@ class FyndLedSerialAdapter(
         return str
     }
 
-    fun setLightColor(red: Int, green: Int, blue: Int) {
+    fun setLightColor(red: Int, green: Int, blue: Int, checksum: String = "184") {
         val r = red.coerceIn(0, 255)
         val g = green.coerceIn(0, 255)
         val b = blue.coerceIn(0, 255)
 
-        val command = "{C004${r.toString().padStart(3, '0')}${g.toString().padStart(3, '0')}${b.toString().padStart(3, '0')}000184}"
+        val command = "{C004${g.toString().padStart(3, '0')}${r.toString().padStart(3, '0')}${b.toString().padStart(3, '0')}000$checksum}"
         writeSerialPort(command)
     }
 
     fun turnOnGreenLight() {
-        writeSerialPort("{C004000255000000184}")
+        setLightColor(0, 255, 0)
     }
 
     fun turnOnRedLight() {
-        writeSerialPort("{C004255000000000184}")
+        setLightColor(255, 0, 0)
     }
 
     fun turnOffLight() {
-        writeSerialPort("{C004000000000000071}")
+        setLightColor(0, 0, 0, checksum = "071")
     }
 
 }
