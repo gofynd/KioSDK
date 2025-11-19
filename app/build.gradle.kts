@@ -10,7 +10,7 @@ android {
     defaultConfig {
         applicationId = "com.fynd.kiosdk.sample"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 33
         versionCode = 2
         versionName = "1.1"
 

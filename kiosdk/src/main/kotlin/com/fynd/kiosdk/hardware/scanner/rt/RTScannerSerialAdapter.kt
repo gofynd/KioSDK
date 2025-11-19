@@ -38,6 +38,7 @@ class RTScannerSerialAdapter(
                 barcodeReceiver = BarcodeReceiver(barcodeEventListener, context)
                 context.startService(Intent(context, BarcodeService::class.java))
                 rtScanner.open()
+                onEvent(ScannerEvent.DeviceConnected)
             } catch (e: Exception) {
                 Logger.e("Error connection RTScanner with Serial Port", e)
             }

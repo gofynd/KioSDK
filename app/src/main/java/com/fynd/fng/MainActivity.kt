@@ -4,91 +4,85 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
+import com.fynd.fng.screens.MainScreen
 import com.fynd.fng.ui.theme.FnGTheme
-import com.fynd.kiosdk.core.led.LEDEvent
-import com.fynd.kiosdk.core.printer.PrinterEvent
-import com.fynd.kiosdk.core.scanner.ScannerEvent
+import com.fynd.fng.utils.BitmapUtils
 import com.fynd.kiosdk.hardware.KioHardwareManager
 
 @SuppressLint("JavascriptInterface")
 open class MainActivity : ComponentActivity() {
 
     private lateinit var kioHardwareManager: KioHardwareManager
+    private val viewModel: KioSdkViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Initialize KioHardwareManager with event callbacks
         kioHardwareManager = KioHardwareManager(
             context = this,
             lifecycleOwner = this,
             onPrinterEvent = { event ->
-                when (event) {
-                    PrinterEvent.DeviceConnected -> {}
-                    PrinterEvent.DeviceDetached -> {}
-                    PrinterEvent.DeviceDisconnected -> {}
-                    is PrinterEvent.Error -> {}
-                }
+                viewModel.handlePrinterEvent(event)
             },
             onScannerEvent = { event ->
-                when (event) {
-                    ScannerEvent.DeviceConnected -> {}
-                    ScannerEvent.DeviceDetached -> {}
-                    ScannerEvent.DeviceDisconnected -> {}
-                    is ScannerEvent.Error -> {}
-                    is ScannerEvent.ScanData -> {}
-                }
+                viewModel.handleScannerEvent(event)
             },
             onLedEvent = { event ->
-                when (event) {
-                    LEDEvent.DeviceConnected -> {}
-                    LEDEvent.DeviceDetached -> {}
-                    LEDEvent.DeviceDisconnected -> {}
-                    is LEDEvent.Error -> {}
-                }
+                viewModel.handleLedEvent(event)
             }
         )
 
-        kioHardwareManager.init()
+        // Initialize hardware with error handling
+        // This allows the app to run on devices without kiosk hardware
+        try {
+            kioHardwareManager.init()
+            viewModel.logMessage("Hardware initialization started")
+        } catch (e: Exception) {
+            viewModel.logError("Hardware initialization failed: ${e.message}")
+            viewModel.logMessage("App running in demo mode - hardware features unavailable")
+            // App will continue to run in demo mode
+        }
 
         WindowCompat.setDecorFitsSystemWindows(window, true)
 
-        /**
-         *
-         * This is the only method which is asking multiple permission LED,Printer and Scanner
-         *
-         */
-
         setContent {
             FnGTheme {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.White),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "Kio SDK Sample App",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.Black,
-                    )
-                }
+                val uiState by viewModel.uiState.collectAsState()
+                
+                MainScreen(
+                    uiState = uiState,
+                    hardwareManager = kioHardwareManager,
+                    onPrintTest = {
+                        viewModel.setPrinting(true)
+                        try {
+                            val bitmap = BitmapUtils.createTestReceiptBitmap()
+                            kioHardwareManager.print(bitmap)
+                        } catch (e: Exception) {
+                            viewModel.setPrinting(false)
+                        }
+                    },
+                    onClearScanData = {
+                        viewModel.clearScanData()
+                    },
+                    onClearLogs = {
+                        viewModel.clearEventLogs()
+                    }
+                )
             }
         }
-
-        // kioHardwareManager.print()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        kioHardwareManager.deInit()
+        try {
+            kioHardwareManager.deInit()
+        } catch (e: Exception) {
+            // Silently handle deInit errors
+        }
     }
 }
