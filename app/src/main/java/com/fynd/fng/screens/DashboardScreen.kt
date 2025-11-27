@@ -10,10 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fynd.fng.KioSdkUiState
+import com.fynd.fng.R
 
 @Composable
 fun DashboardScreen(uiState: KioSdkUiState) {
@@ -98,13 +101,13 @@ fun DashboardScreen(uiState: KioSdkUiState) {
         ) {
             DeviceStatusCard(
                 modifier = Modifier.weight(1f),
-                icon = Icons.Default.Create,
+                icon = painterResource(R.drawable.ic_printer),
                 title = "Printer",
                 isConnected = uiState.deviceStatus.isPrinterConnected
             )
             DeviceStatusCard(
                 modifier = Modifier.weight(1f),
-                icon = Icons.Default.Search,
+                icon = painterResource(R.drawable.ic_scanner),
                 title = "Scanner",
                 isConnected = uiState.deviceStatus.isScannerConnected
             )
@@ -116,7 +119,7 @@ fun DashboardScreen(uiState: KioSdkUiState) {
         ) {
             DeviceStatusCard(
                 modifier = Modifier.weight(1f),
-                icon = Icons.Default.Star,
+                icon = painterResource(R.drawable.ic_led),
                 title = "LED",
                 isConnected = uiState.deviceStatus.isLedConnected
             )
@@ -203,7 +206,7 @@ fun DashboardScreen(uiState: KioSdkUiState) {
 @Composable
 fun DeviceStatusCard(
     modifier: Modifier = Modifier,
-    icon: ImageVector,
+    icon: Painter,
     title: String,
     isConnected: Boolean
 ) {

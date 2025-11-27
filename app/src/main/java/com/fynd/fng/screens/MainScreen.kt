@@ -1,22 +1,21 @@
 package com.fynd.fng.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.painterResource
 import com.fynd.fng.KioSdkUiState
+import com.fynd.fng.R
+import com.fynd.fng.screens.Screen.*
 import com.fynd.kiosdk.hardware.KioHardwareManager
 
-enum class Screen(val title: String, val icon: ImageVector) {
-    DASHBOARD("Dashboard", Icons.Default.Home),
-    PRINTER("Printer", Icons.Default.Create),
-    SCANNER("Scanner", Icons.Default.Search),
-    LED("LED Control", Icons.Default.Star),
-    LOGS("Event Logs", Icons.Default.List),
+enum class Screen(val title: String) {
+    DASHBOARD("Dashboard"),
+    PRINTER("Printer"),
+    SCANNER("Scanner"),
+    LED("LED Control"),
+    LOGS("Event Logs"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,7 +43,15 @@ fun MainScreen(
             NavigationBar {
                 Screen.entries.forEach { screen ->
                     NavigationBarItem(
-                        icon = { Icon(screen.icon, contentDescription = screen.title) },
+                        icon = {
+                            when (screen) {
+                                DASHBOARD -> Icon(painterResource(R.drawable.ic_dashboard), "")
+                                PRINTER -> Icon(painterResource(R.drawable.ic_printer), "")
+                                SCANNER -> Icon(painterResource(R.drawable.ic_scanner), "")
+                                LED -> Icon(painterResource(R.drawable.ic_led), "")
+                                LOGS -> Icon(painterResource(R.drawable.ic_logs), "")
+                            }
+                        },
                         label = { Text(screen.title) },
                         selected = selectedScreen == screen,
                         onClick = { selectedScreen = screen }
