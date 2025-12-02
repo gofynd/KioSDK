@@ -108,7 +108,7 @@ fun LedScreen(
                 Button(
                     onClick = {
                         currentLight = DeviceLight.Green
-                        hardwareManager.toggleLight(DeviceLight.Green)
+                        hardwareManager.setLightColor(DeviceLight.Green)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
@@ -125,7 +125,7 @@ fun LedScreen(
                 Button(
                     onClick = {
                         currentLight = DeviceLight.Red
-                        hardwareManager.toggleLight(DeviceLight.Red)
+                        hardwareManager.setLightColor(DeviceLight.Red)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
@@ -142,7 +142,7 @@ fun LedScreen(
                 OutlinedButton(
                     onClick = {
                         currentLight = DeviceLight.Off
-                        hardwareManager.toggleLight(DeviceLight.Off)
+                        hardwareManager.setLightColor(DeviceLight.Off)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = isLedConnected

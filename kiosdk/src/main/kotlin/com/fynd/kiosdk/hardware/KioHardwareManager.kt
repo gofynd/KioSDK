@@ -3,7 +3,6 @@ package com.fynd.kiosdk.hardware
 import android.content.Context
 import android.graphics.Bitmap
 import android.hardware.usb.UsbDevice
-import androidx.lifecycle.LifecycleOwner
 import com.fynd.kiosdk.core.led.DeviceLight
 import com.fynd.kiosdk.core.led.LEDEvent
 import com.fynd.kiosdk.core.led.KioLEDAdapter
@@ -21,7 +20,6 @@ import com.fynd.kiosdk.hardware.scanner.rt.RTScannerSerialAdapter
 
 class KioHardwareManager(
     private val context: Context,
-    private val lifecycleOwner: LifecycleOwner? = null,
     private val onPrinterEvent: (PrinterEvent) -> Unit,
     private val onScannerEvent: (ScannerEvent) -> Unit,
     private val onLedEvent: (LEDEvent) -> Unit,
@@ -67,7 +65,7 @@ class KioHardwareManager(
         fyndLedSerialAdapter.connect()
     }
 
-    fun deInit() {
+    fun close() {
         for (adapter in connectedUsbDeviceStore.values) {
             adapter.disconnect()
         }
@@ -103,7 +101,7 @@ class KioHardwareManager(
         }
     }
 
-    fun toggleLight(light: DeviceLight) {
+    fun setLightColor(light: DeviceLight) {
         if (fyndLedSerialAdapter.isConnected) {
             when (light) {
                 DeviceLight.Green -> fyndLedSerialAdapter.turnOnGreenLight()

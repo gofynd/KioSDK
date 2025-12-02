@@ -4,9 +4,9 @@ import android.content.Context
 import android.hardware.usb.UsbDevice
 import android.os.Handler
 import android.os.Message
-import android.util.Log
 import com.fynd.kiosdk.core.scanner.KioScannerAdapter
 import com.fynd.kiosdk.core.scanner.ScannerEvent
+import com.fynd.kiosdk.core.utils.Logger
 import com.tool.Scan
 import com.tool.Scan.TsDataCallBack
 import com.tool.Scan.TsStateCallBack
@@ -32,13 +32,13 @@ class FyndScannerAdapter(
     private val tsStateCallback: TsStateCallBack = TsStateCallBack { iNode, pParam, ucState ->
         if (ucState.toInt() == 1) {
             // Device connected successfully
-            Log.d("DEBUG_SCANNER", "Device Connected")
+            Logger.d("Device Connected")
             scan.ts_scan_decode_start(iNode)
             scan.ts_scan_set_trigger_mode(iNode, 0x10.toByte(), 0.toByte())
             onEvent(ScannerEvent.DeviceConnected)
         } else {
             // Device disconnected
-            Log.d("DEBUG_SCANNER", "Device Disconnected")
+            Logger.d("Device Disconnected")
             onEvent(ScannerEvent.DeviceDisconnected)
         }
         0
@@ -58,7 +58,7 @@ class FyndScannerAdapter(
             scan.ts_scan_get_data_fun_register(null, tsDataCallback)
             scan.ts_scan_init()
         } catch (e: Exception) {
-            Log.e("DEBUG_SCANNER", "Failed to connect scanner: ${e.message}")
+            Logger.e("Failed to connect scanner: ${e.message}")
             onEvent(ScannerEvent.Error(
                 reason = "Failed to connect to scanner",
                 exception = e
@@ -85,19 +85,19 @@ class ScanHandler : Handler() {
         val deviceId = msg.arg1
         when (msg.what) {
             Scan.HANDLER_SCAN_STATUS -> {
-                Log.d("DEBUG_SCANNER", "HANDLER_SCAN_STATUS")
+                Logger.d("HANDLER_SCAN_STATUS")
             }
             Scan.HANDLER_SCAN_DEC -> {
-                Log.d("DEBUG_SCANNER", "HANDLER_SCAN_DEC: ${msg.obj as String}")
+                Logger.d("HANDLER_SCAN_DEC: ${msg.obj as String}")
             }
             Scan.HANDLER_SCAN_TEXT -> {
-                Log.d("DEBUG_SCANNER", "HANDLER_SCAN_TEXT: ${msg.obj as String}")
+                Logger.d("HANDLER_SCAN_TEXT: ${msg.obj as String}")
             }
             Scan.HANDLER_SCAN_CLEAR -> {
-                Log.d("DEBUG_SCANNER", "HANDLER_SCAN_CLEAR")
+                Logger.d("HANDLER_SCAN_CLEAR")
             }
             Scan.HANDLER_SCAN_VERSION_TEXT -> {
-                Log.d("DEBUG_SCANNER", "HANDLER_SCAN_VERSION_TEXT: ${msg.obj as String}")
+                Logger.d("HANDLER_SCAN_VERSION_TEXT: ${msg.obj as String}")
             }
         }
     }

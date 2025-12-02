@@ -25,7 +25,6 @@ open class MainActivity : ComponentActivity() {
         // Initialize KioHardwareManager with event callbacks
         kioHardwareManager = KioHardwareManager(
             context = this,
-            lifecycleOwner = this,
             onPrinterEvent = { event ->
                 viewModel.handlePrinterEvent(event)
             },
@@ -80,7 +79,7 @@ open class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         try {
-            kioHardwareManager.deInit()
+            kioHardwareManager.close()
         } catch (e: Exception) {
             // Silently handle deInit errors
         }
