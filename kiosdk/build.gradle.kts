@@ -24,8 +24,6 @@ android {
 
 dependencies {
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar", "*.aar"))))
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
 
     implementation("com.github.mik3y:usb-serial-for-android:3.9.0")
-    implementation("com.github.nero002:ESCPOS-ThermalPrinter:3.4.0")
 }

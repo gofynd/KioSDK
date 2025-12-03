@@ -8,8 +8,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fynd.fng.R
 import com.fynd.kiosdk.core.led.DeviceLight
 import com.fynd.kiosdk.hardware.KioHardwareManager
 
@@ -60,7 +62,7 @@ fun LedScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
-                        Icons.Default.Star,
+                        painterResource(R.drawable.ic_led),
                         contentDescription = null,
                         modifier = Modifier.size(64.dp),
                         tint = when (currentLight) {
@@ -106,7 +108,7 @@ fun LedScreen(
                 Button(
                     onClick = {
                         currentLight = DeviceLight.Green
-                        hardwareManager.toggleLight(DeviceLight.Green)
+                        hardwareManager.setLightColor(DeviceLight.Green)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
@@ -114,7 +116,7 @@ fun LedScreen(
                     ),
                     enabled = isLedConnected
                 ) {
-                    Icon(Icons.Default.Star, contentDescription = null)
+                    Icon(painterResource(R.drawable.ic_led), contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Turn On Green Light")
                 }
@@ -123,7 +125,7 @@ fun LedScreen(
                 Button(
                     onClick = {
                         currentLight = DeviceLight.Red
-                        hardwareManager.toggleLight(DeviceLight.Red)
+                        hardwareManager.setLightColor(DeviceLight.Red)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
@@ -131,7 +133,7 @@ fun LedScreen(
                     ),
                     enabled = isLedConnected
                 ) {
-                    Icon(Icons.Default.Star, contentDescription = null)
+                    Icon(painterResource(R.drawable.ic_led), contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Turn On Red Light")
                 }
@@ -140,7 +142,7 @@ fun LedScreen(
                 OutlinedButton(
                     onClick = {
                         currentLight = DeviceLight.Off
-                        hardwareManager.toggleLight(DeviceLight.Off)
+                        hardwareManager.setLightColor(DeviceLight.Off)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = isLedConnected

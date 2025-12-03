@@ -50,22 +50,6 @@ dependencies {
 }
 ```
 
-#### Option B: As a Library (AAR)
-
-Build the SDK as an AAR file and include it in your project:
-
-```bash
-./gradlew :kiosdk:assembleRelease
-```
-
-The AAR will be generated in `kiosdk/build/outputs/aar/`. Add it to your `libs` folder and include:
-
-```kotlin
-dependencies {
-    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
-}
-```
-
 ### 2. Configure Repositories
 
 Ensure your `settings.gradle.kts` includes the required repositories:
@@ -112,7 +96,6 @@ class MainActivity : ComponentActivity() {
         // Initialize the hardware manager
         kioHardwareManager = KioHardwareManager(
             context = this,
-            lifecycleOwner = this,
             onPrinterEvent = { event -> handlePrinterEvent(event) },
             onScannerEvent = { event -> handleScannerEvent(event) },
             onLedEvent = { event -> handleLedEvent(event) }
@@ -171,7 +154,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        kioHardwareManager.deInit()
+        kioHardwareManager.close()
     }
 }
 ```
@@ -194,13 +177,13 @@ kioHardwareManager.print(receiptBitmap)
 
 ```kotlin
 // Turn on green light (success indicator)
-kioHardwareManager.toggleLight(DeviceLight.Green)
+kioHardwareManager.setLightColor(DeviceLight.Green)
 
 // Turn on red light (error indicator)
-kioHardwareManager.toggleLight(DeviceLight.Red)
+kioHardwareManager.setLightColor(DeviceLight.Red)
 
 // Turn off the light
-kioHardwareManager.toggleLight(DeviceLight.Off)
+kioHardwareManager.setLightColor(DeviceLight.Off)
 ```
 
 ### Handling Scanner Data
@@ -213,7 +196,7 @@ Scanner data is automatically received through the `onScannerEvent` callback whe
 
 #### KioHardwareManager
 The main entry point for hardware management. Handles:
-- Device initialization and lifecycle
+- Device initialization
 - USB device detection and permissions
 - Event routing to callbacks
 - Adapter management
@@ -313,20 +296,14 @@ The SDK uses the following libraries:
 // USB Serial Communication
 implementation("com.github.mik3y:usb-serial-for-android:3.9.0")
 
-// Thermal Printing
-implementation("com.github.nero002:ESCPOS-ThermalPrinter:3.4.0")
-
-// Android Lifecycle
-implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.4")
-
 // Included AAR Libraries
-- barcode_scanner_library_v2.6.22.0-release.aar
-- CSNPrinterSDK.jar
-- fynd-kiosk-hardware-jws.aar
-- PosLibUsb-debug_1.0.11.aar
-- rtscanner-release.aar
-- scan_pro.jar
-- ScannerSDK-debug_2.2.2.aar
+- barcode-scanner-library-2.6.22.0.aar
+- csn-printer-sdk-1.0.0.jar
+- fynd-kiosk-hardware-jws-14.0.0.aar
+- poslib-usb-1.0.11.aar
+- rtscanner-1.0.0.aar
+- scan-pro-1.0.0.jar
+- scanner-sdk-2.2.2.aar
 ```
 
 ## Sample App
@@ -355,12 +332,6 @@ To run the sample:
 
 ```bash
 ./gradlew assembleRelease
-```
-
-### Run Tests
-
-```bash
-./gradlew test
 ```
 
 ## Troubleshooting
@@ -410,15 +381,6 @@ This project is proprietary software developed for Fynd. All rights reserved.
 ## Support
 
 For issues, questions, or feature requests, please contact the Fynd development team.
-
-## Contributing
-
-This is a private SDK maintained by Fynd. For internal contributors:
-1. Create a feature branch from `main`
-2. Implement your changes with proper documentation
-3. Add tests for new functionality
-4. Submit a pull request for review
-5. Ensure CI/CD checks pass
 
 ## Project Structure
 
